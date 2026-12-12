@@ -35,7 +35,7 @@ ul{list-style:none}
 .screen.active{display:block}
 
 /* ================= ورود ================= */
-#login-screen{display:flex;align-items:center;justify-content:center;padding:20px}
+#login-screen{align-items:center;justify-content:center;padding:20px}
 #login-screen.active{display:flex}
 
 .login-card{
