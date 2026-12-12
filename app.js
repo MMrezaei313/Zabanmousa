@@ -442,17 +442,77 @@ function buildMessages() {
   return msgs.concat(recent);
 }
 
+function withTimeout(promise, ms, label = 'timeout') {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(label)), ms);
+    Promise.resolve(promise).then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); }
+    );
+  });
+}
+
 async function callLLM(messages) {
-  // 1) Puter.js
+  // 1) Pollinations — بدون نیاز به لاگین (اصلی)
+  const pollinationsTasks = [
+    (async () => {
+      const prompt = messages
+        .map(m => m.role === 'system' ? `[System]: ${m.content}` : m.content)
+        .join('\n\n');
+      const res = await withTimeout(
+        fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), {
+          headers: { 'Accept': 'text/plain' }
+        }),
+        25000,
+        'pollinations-get-timeout'
+      );
+      if (!res.ok) throw new Error('pollinations-get-' + res.status);
+      const text = (await res.text()).trim();
+      if (!text || text.startsWith('<')) throw new Error('empty');
+      return text;
+    })(),
+
+    (async () => {
+      const res = await withTimeout(
+        fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai', messages })
+        }),
+        25000,
+        'pollinations-openai-timeout'
+      );
+      if (!res.ok) throw new Error('pollinations-openai-' + res.status);
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (!text) throw new Error('empty');
+      return text;
+    })()
+  ];
+
+  try {
+    return await Promise.any(pollinationsTasks);
+  } catch (e) {
+    console.warn('Pollinations attempts failed');
+  }
+
+  // 2) Puter — فالبک (با تایم‌اوت)
   if (window.puter && puter.ai && typeof puter.ai.chat === 'function') {
     try {
-      const res = await puter.ai.chat(messages, { model: 'mistral-small-creative' });
+      const res = await withTimeout(
+        puter.ai.chat(messages, { model: 'mistral-small-creative' }),
+        20000,
+        'puter-timeout'
+      );
       const text = extractText(res);
       if (text && text.trim()) return text.trim();
     } catch (e) {
       console.warn('Puter failed:', e);
     }
   }
+
+  throw new Error('هیچ سرویس هوش مصنوعی پاسخ نداد');
+}
 
   // 2) Pollinations fallback
   try {
