@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mousa English Coach</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+
+  <!-- ورود -->
+  <div id="login-screen" class="screen active">
+    <div class="login-card">
+      <h1>🎓 Mousa English Coach</h1>
+      <p class="subtitle">مربی مکالمه انگلیسی تو</p>
+      <form id="login-form">
+        <label>نام کاربری
+          <input type="text" id="username" autocomplete="username" required />
+        </label>
+        <label>رمز عبور
+          <input type="password" id="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn primary">ورود</button>
+        <p id="login-error" class="error-text hidden">نام کاربری یا رمز اشتباه است.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- اپ اصلی -->
+  <div id="app-screen" class="screen">
+
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo">🎓</span>
+        <span>Mousa English Coach</span>
+      </div>
+      <div class="header-actions">
+        <span id="streak-badge" class="badge" title="روزهای پیاپی تمرین">🔥 0</span>
+        <button id="btn-settings" class="icon-btn" title="تنظیمات">⚙️</button>
+        <button id="btn-logout" class="icon-btn" title="خروج">🚪</button>
+      </div>
+    </header>
+
+    <div id="daily-banner" class="daily-banner hidden">
+      <div class="banner-text">
+        <strong id="banner-title">سلام موسی!</strong>
+        <span id="banner-message">وقت داری ۱۰ دقیقه انگلیسی حرف بزنیم؟</span>
+      </div>
+      <div class="banner-actions">
+        <button id="btn-banner-start" class="btn small primary">شروع تمرین</button>
+        <button id="btn-banner-later" class="btn small ghost">بعداً</button>
+      </div>
+    </div>
+
+    <main class="layout">
+
+      <aside id="sidebar" class="sidebar">
+
+        <section class="panel">
+          <h3>سناریو</h3>
+          <select id="scenario-select">
+            <optgroup label="مکالمه عمومی">
+              <option value="general">مکالمه آزاد</option>
+            </optgroup>
+            <optgroup label="سفر و روزمره">
+              <option value="store">فروشگاه</option>
+              <option value="restaurant">رستوران</option>
+              <option value="hotel">هتل</option>
+              <option value="taxi">تاکسی</option>
+              <option value="flight">فرودگاه و پرواز</option>
+              <option value="phone">مکالمه تلفنی</option>
+            </optgroup>
+            <optgroup label="کار">
+              <option value="meeting">جلسه کاری</option>
+              <option value="interview">مصاحبه شغلی</option>
+            </optgroup>
+            <optgroup label="درمان">
+              <option value="hospital">بیمارستان</option>
+              <option value="pharmacy">داروخانه</option>
+            </optgroup>
+            <optgroup label="دانشگاه">
+              <option value="university">دانشگاه</option>
+              <option value="classroom">کلاس درس</option>
+            </optgroup>
+            <optgroup label="علوم پایه">
+              <option value="math">ریاضی</option>
+              <option value="physics">فیزیک</option>
+              <option value="chemistry">شیمی</option>
+            </optgroup>
+            <optgroup label="مهندسی">
+              <option value="materials">مهندسی مواد</option>
+              <option value="mechanics">مکانیک</option>
+              <option value="civil">عمران</option>
+              <option value="electrical">برق</option>
+              <option value="computer">کامپیوتر</option>
+            </optgroup>
+            <optgroup label="آزمون">
+              <option value="ielts-part1">آیلتس – پارت ۱</option>
+              <option value="ielts-part2">آیلتس – پارت ۲</option>
+              <option value="ielts-part3">آیلتس – پارت ۳</option>
+              <option value="toefl-speaking">تافل – اسپیکینگ</option>
+            </optgroup>
+          </select>
+
+          <div class="custom-scenario">
+            <label>یا هر موضوعی که می‌خواهی
+              <input type="text" id="custom-scenario-input"
+                     placeholder="مثلاً: مکالمه درباره فوتبال، پروژه پل…" />
+            </label>
+            <div class="row-inline">
+              <button id="btn-custom-scenario" type="button" class="btn small ghost">استفاده از این موضوع</button>
+              <button id="btn-voice-scenario" type="button" class="btn small ghost" title="با صدا بگو">🎤</button>
+            </div>
+            <div id="active-scenario" class="active-scenario hidden"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>صدای آموزگار</h3>
+          <label>لهجه
+            <select id="accent-select">
+              <option value="en-US">آمریکایی (en-US)</option>
+              <option value="en-GB">بریتانیایی (en-GB)</option>
+              <option value="en-AU">استرالیایی (en-AU)</option>
+              <option value="en-IN">هندی (en-IN)</option>
+              <option value="en-CA">کانادایی (en-CA)</option>
+            </select>
+          </label>
+          <label>جنسیت
+            <select id="gender-select">
+              <option value="female">زن</option>
+              <option value="male">مرد</option>
+            </select>
+          </label>
+          <button id="btn-test-voice" class="btn ghost small">تست صدا</button>
+        </section>
+
+        <section class="panel">
+          <h3>سطح</h3>
+          <select id="level-select">
+            <option value="A1">A1 – مبتدی</option>
+            <option value="A2">A2 – ابتدایی</option>
+            <option value="B1" selected>B1 – متوسط</option>
+            <option value="B2">B2 – متوسط بالا</option>
+            <option value="C1">C1 – پیشرفته</option>
+            <option value="C2">C2 – تسلط</option>
+          </select>
+        </section>
+
+        <section class="panel">
+          <h3>هدف آزمون</h3>
+          <select id="exam-select">
+            <option value="none">بدون آزمون</option>
+            <option value="ielts">آیلتس</option>
+            <option value="toefl">تافل</option>
+          </select>
+          <label>تاریخ آزمون
+            <input type="date" id="exam-date" />
+          </label>
+          <div id="plan-box" class="plan-box hidden">
+            <div class="plan-row"><span>هفته‌های باقی‌مانده:</span><strong id="plan-weeks">—</strong></div>
+            <div class="plan-row"><span>تمرکز این هفته:</span><strong id="plan-focus">—</strong></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>آمار</h3>
+          <div class="stats">
+            <div class="stat"><span id="stat-sessions">0</span><small>جلسه</small></div>
+            <div class="stat"><span id="stat-minutes">0</span><small>دقیقه</small></div>
+            <div class="stat"><span id="stat-errors">0</span><small>خطا</small></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>خطاهای پرتکرار</h3>
+          <ul id="top-errors" class="error-list">
+            <li class="muted">هنوز خطایی ثبت نشده</li>
+          </ul>
+        </section>
+
+      </aside>
+
+      <section class="chat-area">
+
+        <div id="chat-messages" class="chat-messages">
+          <div class="message teacher">
+            <div class="bubble">
+              Hi Mousa! I'm your English coach. Pick a scenario and press the mic to start. You can also speak or type Persian — I'll understand and help you in English.
+            </div>
+          </div>
+        </div>
+
+        <div id="chat-status" class="chat-status hidden">
+          <span class="dot"></span>
+          <span id="status-text">در حال شنیدن…</span>
+        </div>
+
+        <div class="chat-controls">
+          <select id="input-lang" title="زبان ورودی">
+            <option value="en-US">EN</option>
+            <option value="fa-IR">FA</option>
+          </select>
+          <button id="btn-mic" class="mic-btn" title="شروع/توقف ضبط">🎤</button>
+          <input type="text" id="text-input" placeholder="یا اینجا انگلیسی/فارسی تایپ کن…" />
+          <button id="btn-send" class="btn primary">ارسال</button>
+          <button id="btn-end-session" class="btn ghost">پایان</button>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- تنظیمات -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>تنظیمات</h2>
+
+      <label class="row">
+        <span>یادآور روزانه</span>
+        <input type="checkbox" id="reminder-toggle" checked />
+      </label>
+
+      <label class="row">
+        <span>ساعت یادآور</span>
+        <input type="time" id="reminder-time" value="19:00" />
+      </label>
+
+      <label class="row">
+        <span>اجازه نوتیفیکیشن</span>
+        <button id="btn-request-notif" class="btn small ghost">درخواست</button>
+      </label>
+
+      <hr />
+
+      <button id="btn-reset-data" class="btn danger small">پاک کردن همه داده‌ها</button>
+
+      <div class="modal-actions">
+        <button id="btn-close-settings" class="btn primary">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- گزارش پایان جلسه -->
+  <div id="report-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>گزارش جلسه</h2>
+      <div class="report-section">
+        <h4>خطاهای مهم</h4>
+        <ul id="report-errors"><li class="muted">—</li></ul>
+      </div>
+      <div class="report-section">
+        <h4>لغات و عبارات جدید</h4>
+        <ul id="report-words"><li class="muted">—</li></ul>
+      </div>
+      <div class="report-section">
+        <h4>پیشنهاد برای جلسه بعد</h4>
+        <p id="report-next">—</p>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-report" class="btn primary">باشه</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
